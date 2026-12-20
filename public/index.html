@@ -24,6 +24,7 @@ header{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;
 .wrap{max-width:560px;margin:0 auto}
 header h1{margin:0;font-size:24px;letter-spacing:-.02em}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header button.sh{background:rgba(255,255,255,.2);border-radius:99px;padding:5px 12px;text-decoration:none;margin-left:6px}
 header button.me{background:rgba(255,255,255,.2);border-radius:99px;padding:7px 13px;text-decoration:none;font-size:14px;max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header p{margin:4px 0 0;opacity:.9;font-size:14px}
 header a,header button{color:#fff;text-underline-offset:3px}
@@ -103,6 +104,9 @@ input:focus{outline:none;border-color:var(--acc)}
 .modal p{margin:0 0 14px;color:var(--mut);font-size:14px}
 .modal input{width:100%;margin-bottom:10px}
 .modal .add{width:100%;height:48px;font-size:17px;font-weight:600}
+.modal a.add{display:grid;place-items:center;text-decoration:none;margin-bottom:10px}
+.modal .wa{background:#1da851}
+.modal .ghostb{width:100%;padding:12px;color:var(--mut)}
 .err{color:var(--danger);font-size:13px;min-height:18px;margin:0 0 6px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -114,7 +118,7 @@ input:focus{outline:none;border-color:var(--acc)}
     <button id="who" type="button" class="me" aria-label="Cambiar nombre">👤 <span id="mename"></span></button>
   </div>
   <p id="st"></p>
-  <p><a href="https://www.jumbo.cl">Compras en Jumbo</a></p>
+  <p><a href="https://www.jumbo.cl">Compras en Jumbo</a> <button id="share" type="button" class="sh">📤 Compartir por WhatsApp</button></p>
 </div></header>
 
 <div class="prog"><div class="pcard">
@@ -146,6 +150,16 @@ input:focus{outline:none;border-color:var(--acc)}
     <div class="err" id="se"></div>
     <button class="add">Entrar</button>
   </form>
+</div>
+
+<div class="veil" id="shareV" hidden>
+  <div class="modal">
+    <h2>Compartir por WhatsApp</h2>
+    <p>Se abre WhatsApp y eliges el contacto.</p>
+    <a class="add wa" id="waInv" target="_blank" rel="noopener">👋 Invitar a la lista</a>
+    <a class="add wa" id="waList" target="_blank" rel="noopener">🧾 Enviar lo que falta</a>
+    <button class="ghostb" id="shX" type="button">Cerrar</button>
+  </div>
 </div>
 
 <script>
@@ -294,6 +308,27 @@ $('f').onsubmit=e=>{
   $('t').value='';items.push(it);render();run(put(it));
   sel=DEF;newQty=1;drawChips();drawQty();$('t').focus();
 };
+/* ---------- compartir por WhatsApp ---------- */
+function listText(){
+  const pend=items.filter(i=>!i.done);
+  if(!pend.length)return '🛒 Lista del súper: ¡no falta nada! 🎉\n'+location.origin;
+  let t='🛒 Lista del súper ('+pend.length+' por comprar)\n';
+  for(const [n,e] of CATS){
+    const g=pend.filter(i=>i.cat===n).sort((a,b)=>a.ts-b.ts);
+    if(!g.length)continue;
+    t+='\n'+e+' '+n+'\n';
+    g.forEach(i=>{t+='• '+i.text+((i.qty||1)>1?' x'+i.qty:'')+'\n'});
+  }
+  return t+'\n'+location.origin;
+}
+const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
+$('share').onclick=()=>{
+  $('waInv').href=wa('👋 Súmate a nuestra lista del súper: '+location.origin+'\n(Escribe tu nombre al entrar y agrega lo que falte.)');
+  $('waList').href=wa(listText());
+  $('shareV').hidden=false;
+};
+$('shX').onclick=()=>{$('shareV').hidden=true};
+$('shareV').onclick=e=>{if(e.target.id==='shareV')$('shareV').hidden=true};
 drawChips();drawQty();render();
 if(!me)ask(false);
 load();
