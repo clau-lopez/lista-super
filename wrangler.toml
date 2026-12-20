@@ -1,0 +1,11 @@
+name = "lista-super"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./public"
+run_worker_first = ["/api/*"]
+
+[[kv_namespaces]]
+binding = "LISTA"
+id = "REEMPLAZA_CON_TU_ID"

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lista del súper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b5bd6">
+<style>
+:root{
+  --bg:#f4f5fb;--card:#fff;--ink:#1b1d2e;--mut:#6e7388;--acc:#5b5bd6;--acc2:#4338b8;--accsoft:#ebebfb;
+  --line:#e4e6f0;--shadow:0 1px 2px rgba(30,30,70,.06),0 4px 14px rgba(30,30,70,.06);--danger:#d64545;--other:#e8920c
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0f101a;--card:#1a1c2b;--ink:#eceefa;--mut:#9094ad;--acc:#8b8bf5;--acc2:#6c6ce0;--accsoft:#25274a;
+  --line:#2a2d45;--shadow:0 1px 2px rgba(0,0,0,.4);--danger:#ef6a6a;--other:#f5a83a
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding:0 0 calc(150px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;
+  padding:calc(22px + env(safe-area-inset-top)) 20px 64px;border-radius:0 0 28px 28px}
+.wrap{max-width:560px;margin:0 auto}
+header h1{margin:0;font-size:26px;letter-spacing:-.02em}
+header p{margin:4px 0 0;opacity:.9;font-size:14px}
+header a,header button{color:#fff;text-underline-offset:3px}
+header button{text-decoration:underline;padding:0;font-size:14px}
+#st:empty{display:none}
+.prog{max-width:560px;margin:-44px auto 0;padding:0 16px}
+.pcard{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.ptop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.ptop b{font-size:18px}
+.ptop span{color:var(--mut);font-size:13px}
+.bar{height:10px;background:var(--accsoft);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px;transition:width .35s ease}
+main{max-width:560px;margin:0 auto;padding:6px 16px}
+.seg{display:flex;gap:6px;margin:16px 0 0;background:var(--card);padding:4px;border-radius:14px;box-shadow:var(--shadow)}
+.seg[hidden]{display:none}
+.seg button{flex:1;padding:8px 6px;border-radius:10px;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button[aria-pressed=true]{background:var(--accsoft);color:var(--acc2);font-weight:700}
+@media(prefers-color-scheme:dark){.seg button[aria-pressed=true]{color:var(--acc)}}
+.cat{display:flex;align-items:center;gap:8px;margin:22px 4px 8px;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.cat em{font-style:normal;font-size:18px}
+.cat u{margin-left:auto;text-decoration:none;background:var(--accsoft);color:var(--acc2);border-radius:99px;padding:1px 9px;font-size:12px}
+@media(prefers-color-scheme:dark){.cat u{color:var(--acc)}}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:6px 6px 6px 12px;margin-bottom:8px;
+  box-shadow:var(--shadow);min-height:60px;animation:in .22s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chk{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent;font-size:16px;font-weight:700;transition:.15s}
+.chk:hover{border-color:var(--acc)}
+.item.done .chk{background:var(--acc);border-color:var(--acc);color:#fff}
+.mid{flex:1;min-width:0}
+.txt{display:block;width:100%;text-align:left;padding:6px 0 0;overflow-wrap:anywhere;font-size:17px;line-height:1.25}
+.item.done .txt{text-decoration:line-through;color:var(--mut)}
+.meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mut);padding:2px 0 6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
+.dot.o{background:var(--other)}
+.dot.n{background:var(--line)}
+.meta a{color:var(--mut);text-decoration:none;margin-left:4px}
+.meta a:hover{color:var(--acc)}
+.step{display:flex;align-items:center;background:var(--accsoft);border-radius:99px;flex:none}
+.step button{width:30px;height:34px;font-size:19px;color:var(--acc2);line-height:1}
+@media(prefers-color-scheme:dark){.step button{color:var(--acc)}}
+.step button:disabled{opacity:.35;cursor:default}
+.step b{min-width:22px;text-align:center;font-size:15px}
+.ic{width:36px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--mut);font-size:22px;flex:none}
+.ic:hover{color:var(--danger)}
+.dh{display:flex;align-items:center;justify-content:space-between;width:100%;margin:26px 0 8px;padding:6px 4px;color:var(--mut);font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase}
+.clear{color:var(--danger);font-size:13px;text-transform:none;letter-spacing:0;padding:4px 8px;border-radius:8px;background:var(--card)}
+.empty{text-align:center;padding:46px 20px;color:var(--mut)}
+.empty big{display:block;font-size:54px;margin-bottom:8px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.all{background:var(--accsoft);color:var(--acc2);border-radius:14px;text-align:center;padding:14px;margin-top:18px;font-weight:600}
+@media(prefers-color-scheme:dark){.all{color:var(--acc)}}
+.dock{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+.dock .wrap{display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 12px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);font-size:14px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--accsoft);border-color:var(--acc);color:var(--acc2);font-weight:600}
+@media(prefers-color-scheme:dark){.chip[aria-pressed=true]{color:var(--acc)}}
+form{display:flex;gap:8px;align-items:stretch}
+.qstep{background:var(--card);border:1.5px solid var(--line);border-radius:14px}
+.qstep button{width:28px;height:auto}
+.qstep b{min-width:20px}
+input[type=text],input[type=password]{padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:17px;min-width:0}
+input:focus{outline:none;border-color:var(--acc)}
+#t{flex:1}
+.add{width:54px;border-radius:14px;background:var(--acc);color:#fff;font-size:30px;line-height:1;box-shadow:var(--shadow)}
+.add:active{transform:scale(.95)}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  background:#1b1d2e;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;font-size:14px;transition:.2s;max-width:92vw;z-index:5}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:#b4b4ff;font-weight:700}
+.veil{position:fixed;inset:0;background:rgba(15,16,26,.6);display:grid;place-items:center;padding:20px;z-index:10}
+.veil[hidden]{display:none}
+.modal{background:var(--card);border-radius:20px;padding:22px;width:100%;max-width:380px;box-shadow:var(--shadow)}
+.modal h2{margin:0 0 6px;font-size:20px}
+.modal p{margin:0 0 14px;color:var(--mut);font-size:14px}
+.modal input{width:100%;margin-bottom:10px}
+.modal .add{width:100%;height:48px;font-size:17px;font-weight:600}
+.err{color:var(--danger);font-size:13px;min-height:18px;margin:0 0 6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>🛒 Lista del súper</h1>
+  <p id="st"></p>
+  <p><a href="https://www.jumbo.cl">Compras en Jumbo</a> · toca 🔎 para buscar un producto · <button id="who" type="button">Cambiar nombre</button></p>
+</div></header>
+
+<div class="prog"><div class="pcard">
+  <div class="ptop"><b id="pt">0 por comprar</b><span id="pp"></span></div>
+  <div class="bar"><i id="pb"></i></div>
+</div></div>
+
+<main>
+  <div class="seg" id="seg" hidden role="group" aria-label="Filtrar por quién agregó"></div>
+  <div id="list" aria-live="polite"></div>
+</main>
+
+<div class="dock"><div class="wrap">
+  <div class="chips" id="chips" role="group" aria-label="Categoría"></div>
+  <form id="f">
+    <div class="step qstep" id="qs"></div>
+    <input type="text" id="t" placeholder="¿Qué falta comprar?" autocomplete="off" maxlength="100" enterkeyhint="done">
+    <button class="add" aria-label="Agregar">+</button>
+  </form>
+</div></div>
+<div class="toast" id="toast" role="status"><span id="tm"></span><button id="tu">Deshacer</button></div>
+
+<div class="veil" id="veil" hidden>
+  <form class="modal" id="setup">
+    <h2>¿Quién eres?</h2>
+    <p id="sp">Tu nombre aparecerá en los productos que agregues.</p>
+    <input type="text" id="sn" placeholder="Tu nombre" maxlength="40" autocomplete="given-name" required>
+    <input type="password" id="sk" placeholder="Clave de la lista" autocomplete="current-password" hidden>
+    <div class="err" id="se"></div>
+    <button class="add">Entrar</button>
+  </form>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id),st=$('st');
+const CATS=[['Frutas y verduras','🥬'],['Panadería','🥖'],['Despensa','🥫'],['Bebidas','🥤'],['Limpieza','🧼'],['Carnes y pescado','🥩'],['Lácteos','🥛'],['Otros','🛒']];
+const DEF='Otros',MAXQ=99;
+const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let me=ls.get('who'),pass=ls.get('pass'),items=[],sel=DEF,newQty=1,showDone=false,filter='all',undo=null,tt,busy=0;
+
+/* ---------- API ---------- */
+async function api(method,path,body){
+  const r=await fetch('/api/items'+(path||''),{method,headers:{'content-type':'application/json','x-pass':pass},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){ask(true);throw new Error('401')}
+  if(!r.ok)throw new Error('Error '+r.status);
+  return r.json();
+}
+async function load(){
+  if(busy)return;
+  try{items=await api('GET');st.textContent='';render()}
+  catch(e){if(e.message!=='401')st.textContent='Sin conexión. Reintentando…'}
+}
+const run=(p)=>p.catch(e=>{if(e.message!=='401')st.textContent='No se pudo guardar. Reintentando…'}).finally(load);
+const put=it=>api('PUT','/'+it.id,it);
+const upd=(id,patch)=>{const i=items.find(x=>x.id===id);if(i)Object.assign(i,patch);render();return run(api('PATCH','/'+id,patch))};
+
+/* ---------- identidad ---------- */
+function ask(needPass){
+  $('sn').value=me;$('sk').hidden=!needPass&&!pass;
+  if(needPass){$('sk').hidden=false;$('se').textContent=pass?'Clave incorrecta.':'Esta lista pide una clave.';$('sp').textContent='Pídele la clave a tu pareja.'}
+  $('veil').hidden=false;($('sn').value?$('sk'):$('sn')).focus();
+}
+$('setup').onsubmit=e=>{
+  e.preventDefault();
+  me=$('sn').value.trim();pass=$('sk').value||pass;
+  ls.set('who',me);ls.set('pass',pass);
+  $('veil').hidden=true;$('se').textContent='';load();
+};
+$('who').onclick=()=>ask(false);
+
+/* ---------- UI ---------- */
+function stepper(box,val,onChange){
+  box.textContent='';
+  const m=document.createElement('button');m.type='button';m.textContent='−';m.disabled=val<=1;m.setAttribute('aria-label','Menos');
+  const n=document.createElement('b');n.textContent=val;
+  const p=document.createElement('button');p.type='button';p.textContent='+';p.disabled=val>=MAXQ;p.setAttribute('aria-label','Más');
+  m.onclick=()=>onChange(val-1);p.onclick=()=>onChange(val+1);
+  box.append(m,n,p);
+}
+function drawQty(){stepper($('qs'),newQty,v=>{newQty=v;drawQty()})}
+function drawChips(){
+  const c=$('chips');c.textContent='';
+  for(const [n,e] of CATS){
+    const b=document.createElement('button');b.type='button';b.className='chip';
+    b.textContent=e+' '+n;b.setAttribute('aria-pressed',n===sel);
+    b.onclick=()=>{sel=n;drawChips();$('t').focus()};
+    c.append(b);
+  }
+}
+function toast(msg,fn){
+  $('tm').textContent=msg;undo=fn;$('tu').style.display=fn?'':'none';
+  $('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),5000);
+}
+$('tu').onclick=()=>{if(undo)undo();undo=null;$('toast').classList.remove('on')};
+const who=a=>!a?'Sin autor':(a===me?a+' (tú)':a);
+const mine=i=>i.author&&i.author===me;
+
+function row(it){
+  const r=document.createElement('div');r.className='item'+(it.done?' done':'');
+  const k=document.createElement('button');k.className='chk';k.textContent='✓';
+  k.setAttribute('aria-label',it.done?'Marcar como pendiente':'Marcar como comprado');
+  const mid=document.createElement('div');mid.className='mid';
+  const t=document.createElement('button');t.className='txt';t.textContent=it.text;
+  const flip=()=>upd(it.id,{done:!it.done});
+  k.onclick=flip;t.onclick=flip;
+  const meta=document.createElement('div');meta.className='meta';
+  const d0=document.createElement('span');d0.className='dot'+(!it.author?' n':(mine(it)?'':' o'));
+  const w=document.createElement('span');w.textContent=who(it.author);
+  const a=document.createElement('a');a.textContent='🔎 Jumbo';a.setAttribute('aria-label','Buscar '+it.text+' en Jumbo');
+  a.href='https://www.jumbo.cl/busqueda?ft='+encodeURIComponent(it.text);a.target='_blank';a.rel='noopener';
+  meta.append(d0,w,a);
+  mid.append(t,meta);
+  const s=document.createElement('div');s.className='step';
+  stepper(s,it.qty||1,v=>upd(it.id,{qty:Math.min(MAXQ,Math.max(1,v))}));
+  const d=document.createElement('button');d.className='ic';d.textContent='×';d.setAttribute('aria-label','Borrar '+it.text);
+  d.onclick=()=>{items=items.filter(x=>x.id!==it.id);render();run(api('DELETE','/'+it.id)).then(()=>toast('Borraste «'+it.text+'»',()=>run(put(it))))};
+  r.append(k,mid,s,d);return r;
+}
+function drawSeg(){
+  const authors=[...new Set(items.map(i=>i.author).filter(Boolean))];
+  const seg=$('seg');
+  if(authors.length<2){seg.hidden=true;filter='all';return}
+  seg.hidden=false;seg.textContent='';
+  const others=authors.filter(a=>a!==me);
+  const opts=[['all','Todos'],['mine','Míos'],['others',others.length===1?'De '+others[0]:'De otros']];
+  for(const [k,l] of opts){
+    const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',filter===k);
+    b.onclick=()=>{filter=k;render()};seg.append(b);
+  }
+}
+const keep=i=>filter==='all'||(filter==='mine'?mine(i):!mine(i));
+function render(){
+  const L=$('list');L.textContent='';
+  drawSeg();
+  const vis=items.filter(keep);
+  const pend=vis.filter(i=>!i.done),done=vis.filter(i=>i.done);
+  const all=items.length,doneAll=items.filter(i=>i.done).length;
+  $('pt').textContent=(all-doneAll)===1?'1 por comprar':(all-doneAll)+' por comprar';
+  $('pp').textContent=all?doneAll+' de '+all+' en el carro':'';
+  $('pb').style.width=all?Math.round(doneAll/all*100)+'%':'0';
+  if(!all){
+    const e=document.createElement('div');e.className='empty';
+    e.innerHTML='<big>🧺</big><b>Tu lista está vacía</b>Elige una categoría abajo y escribe lo primero que falta.';
+    L.append(e);return;
+  }
+  if(!vis.length){const e=document.createElement('div');e.className='empty';e.textContent='No hay productos en este filtro.';L.append(e);return}
+  for(const [n,e] of CATS){
+    const g=pend.filter(i=>i.cat===n).sort((a,b)=>a.ts-b.ts);
+    if(!g.length)continue;
+    const h=document.createElement('div');h.className='cat';
+    const em=document.createElement('em');em.textContent=e;
+    const nm=document.createElement('span');nm.textContent=n;
+    const c=document.createElement('u');c.textContent=g.length;
+    h.append(em,nm,c);L.append(h);
+    g.forEach(i=>L.append(row(i)));
+  }
+  if(!pend.length&&all===doneAll){const a=document.createElement('div');a.className='all';a.textContent='🎉 ¡Todo en el carro!';L.append(a)}
+  if(done.length){
+    const h=document.createElement('div');h.className='dh';
+    const l=document.createElement('button');l.className='dh';l.style.margin='0';l.style.width='auto';
+    l.textContent=(showDone?'▾':'▸')+' Comprados ('+done.length+')';
+    l.onclick=()=>{showDone=!showDone;render()};
+    const cl=document.createElement('button');cl.className='clear';cl.textContent='Borrar comprados';
+    cl.onclick=()=>{const bk=done.slice();items=items.filter(i=>!bk.includes(i));render();
+      run(Promise.all(bk.map(i=>api('DELETE','/'+i.id)))).then(()=>toast('Borraste '+bk.length+' comprados',()=>run(Promise.all(bk.map(put)))))};
+    h.append(l,cl);L.append(h);
+    if(showDone)done.slice().sort((a,b)=>a.ts-b.ts).forEach(i=>L.append(row(i)));
+  }
+}
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const text=$('t').value.trim();if(!text)return;
+  if(!me){ask(false);return}
+  const it={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),text,cat:sel,qty:newQty,author:me,done:false,ts:Date.now()};
+  $('t').value='';items.push(it);render();run(put(it));
+  sel=DEF;newQty=1;drawChips();drawQty();$('t').focus();
+};
+drawChips();drawQty();render();
+if(!me)ask(false);
+load();
+setInterval(()=>{if(!document.hidden&&$('veil').hidden)load()},3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+})();
+</script>
+</body>
+</html>
