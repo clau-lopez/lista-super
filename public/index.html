@@ -48,7 +48,8 @@ main{max-width:560px;margin:0 auto;padding:6px 16px}
 .cat u{margin-left:auto;text-decoration:none;background:var(--accsoft);color:var(--acc2);border-radius:99px;padding:1px 9px;font-size:12px}
 @media(prefers-color-scheme:dark){.cat u{color:var(--acc)}}
 .item{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:6px 6px 6px 12px;margin-bottom:8px;
-  box-shadow:var(--shadow);min-height:60px;animation:in .22s ease}
+  box-shadow:var(--shadow);min-height:60px}
+.item.new{animation:in .22s ease}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .chk{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent;font-size:16px;font-weight:700;transition:.15s}
 .chk:hover{border-color:var(--acc)}
@@ -182,6 +183,7 @@ const $=id=>document.getElementById(id),st=$('st');
 const CATS=[['Frutas y verduras','🥬'],['Panadería','🥖'],['Despensa','🥫'],['Bebidas','🥤'],['Limpieza','🧼'],['Carnes y pescado','🥩'],['Lácteos','🥛'],['Otros','🛒']];
 const DEF='Otros',MAXQ=99;
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const seen=new Set();
 let me=ls.get('who'),pass=ls.get('pass'),items=[],sel=DEF,newQty=1,showDone=false,filter='all',undo=null,tt,busy=0;
 
 /* ---------- API ---------- */
@@ -193,7 +195,7 @@ async function api(method,path,body){
 }
 async function load(){
   if(busy)return;
-  try{items=await api('GET');st.textContent='';render()}
+  try{const next=await api('GET');st.textContent='';if(JSON.stringify(next)!==JSON.stringify(items)){items=next;render()}}
   catch(e){if(e.message!=='401')st.textContent='Sin conexión. Reintentando…'}
 }
 const run=(p)=>p.catch(e=>{if(e.message!=='401')st.textContent='No se pudo guardar. Reintentando…'}).finally(load);
@@ -243,7 +245,7 @@ const who=a=>!a?'Sin autor':(a===me?a+' (tú)':a);
 const mine=i=>i.author&&i.author===me;
 
 function row(it){
-  const r=document.createElement('div');r.className='item'+(it.done?' done':'');
+  const r=document.createElement('div');r.className='item'+(it.done?' done':'')+(seen.has(it.id)?'':' new');seen.add(it.id);
   const k=document.createElement('button');k.className='chk';k.textContent='✓';
   k.setAttribute('aria-label',it.done?'Marcar como pendiente':'Marcar como comprado');
   const mid=document.createElement('div');mid.className='mid';
@@ -388,7 +390,7 @@ $('shareV').onclick=e=>{if(e.target.id==='shareV')$('shareV').hidden=true};
 drawChips();drawQty();render();
 if(!me)ask(false);
 load();
-setInterval(()=>{if(!document.hidden&&$('veil').hidden)load()},3000);
+setInterval(()=>{if(!document.hidden&&$('veil').hidden)load()},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 })();
 </script>

@@ -21,5 +21,5 @@ Te devuelve una URL `https://lista-super.<tu-subdominio>.workers.dev`. Compárte
 
 - Sin `PASSWORD`, cualquiera con el enlace puede editar la lista.
 - Cada persona escribe su nombre la primera vez (se guarda en su navegador).
-- Se sincroniza consultando cada 3 segundos.
+- Se sincroniza consultando cada 5 segundos.
 - Limitación: si dos personas guardan en el mismo instante, el último gana. Para dos usuarios es raro.
