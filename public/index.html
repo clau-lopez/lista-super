@@ -22,7 +22,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 header{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;
   padding:calc(22px + env(safe-area-inset-top)) 20px 64px;border-radius:0 0 28px 28px}
 .wrap{max-width:560px;margin:0 auto}
-header h1{margin:0;font-size:26px;letter-spacing:-.02em}
+header h1{margin:0;font-size:24px;letter-spacing:-.02em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header button.me{background:rgba(255,255,255,.2);border-radius:99px;padding:7px 13px;text-decoration:none;font-size:14px;max-width:46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header p{margin:4px 0 0;opacity:.9;font-size:14px}
 header a,header button{color:#fff;text-underline-offset:3px}
 header button{text-decoration:underline;padding:0;font-size:14px}
@@ -94,9 +96,9 @@ input:focus{outline:none;border-color:var(--acc)}
   background:#1b1d2e;color:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:14px;align-items:center;font-size:14px;transition:.2s;max-width:92vw;z-index:5}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{color:#b4b4ff;font-weight:700}
-.veil{position:fixed;inset:0;background:rgba(15,16,26,.6);display:grid;place-items:center;padding:20px;z-index:10}
+.veil{position:fixed;inset:0;background:rgba(15,16,26,.6);display:grid;place-items:start center;padding:10vh 20px 20px;overflow:auto;z-index:10}
 .veil[hidden]{display:none}
-.modal{background:var(--card);border-radius:20px;padding:22px;width:100%;max-width:380px;box-shadow:var(--shadow)}
+.modal{display:block;background:var(--card);border-radius:20px;padding:22px;width:100%;max-width:380px;box-shadow:var(--shadow)}
 .modal h2{margin:0 0 6px;font-size:20px}
 .modal p{margin:0 0 14px;color:var(--mut);font-size:14px}
 .modal input{width:100%;margin-bottom:10px}
@@ -107,9 +109,12 @@ input:focus{outline:none;border-color:var(--acc)}
 </head>
 <body>
 <header><div class="wrap">
-  <h1>🛒 Lista del súper</h1>
+  <div class="top">
+    <h1>🛒 Lista del súper</h1>
+    <button id="who" type="button" class="me" aria-label="Cambiar nombre">👤 <span id="mename"></span></button>
+  </div>
   <p id="st"></p>
-  <p><a href="https://www.jumbo.cl">Compras en Jumbo</a> · toca 🔎 para buscar un producto · <button id="who" type="button">Cambiar nombre</button></p>
+  <p><a href="https://www.jumbo.cl">Compras en Jumbo</a></p>
 </div></header>
 
 <div class="prog"><div class="pcard">
@@ -176,10 +181,11 @@ function ask(needPass){
 $('setup').onsubmit=e=>{
   e.preventDefault();
   me=$('sn').value.trim();pass=$('sk').value||pass;
-  ls.set('who',me);ls.set('pass',pass);
+  ls.set('who',me);ls.set('pass',pass);updateMe();
   $('veil').hidden=true;$('se').textContent='';load();
 };
 $('who').onclick=()=>ask(false);
+const updateMe=()=>{$('mename').textContent=me||'Tu nombre'};updateMe();
 
 /* ---------- UI ---------- */
 function stepper(box,val,onChange){
